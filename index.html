@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#121a28">
 <meta name="description" content="Kişisel LGS deneme, puan ve gelişim takip paneli.">
- <!-- Favicon (2.png) -->
+<title>LGS Takip Merkezi</title>
+<!-- Favicon (2.png) -->
 <link rel="icon" type="image/png" href="2.png" />
 <link rel="apple-touch-icon" href="2.png" />
 <meta name="theme-color" content="#121a28" />
@@ -18,7 +19,6 @@
 <meta property="og:site_name" content="LGS Takip Merkezi" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="3.png" />
-<title>LGS Takip Merkezi</title>
 <style>
 :root{
  --bg:#f7f1e7;--surface:#fffdf9;--surface2:#fff7eb;--ink:#38291f;--muted:#8a7562;
@@ -792,12 +792,12 @@ function closeModal(id){$(id).classList.remove('show');if(!document.querySelecto
 
 /* ---------- TEMA VE VARSAYILAN AVATAR ---------- */
 function getDefaultAvatarForTheme(theme) {
- const base = { ...DEFAULT_AVATAR, skin:'#fbe0cf', faceShape:'oval', blush:'on', eyeShape:'big', eyeColor:'#49352c', lashes:'on', brow:'soft', mouth:'smirk', hairStyle:'bun', hairType:'straight', hairColor:'#6b4026', glasses:'cat', earrings:'hoop', clothesType:'sweater' };
+ const base = { ...DEFAULT_AVATAR, skin:'#fbe0cf', faceShape:'oval', blush:'on', eyeShape:'big', eyeColor:'#49352c', lashes:'on', brow:'soft', mouth:'smirk', hairStyle:'bun', hairType:'straight', hairColor:'#493027', glasses:'cat', earrings:'hoop', clothesType:'sweater' };
  if(theme==='caramel') return { ...base, clothesColor:'#e2c6a0', hairAcc:'band', accColor:'#f4efe8' };
  if(theme==='rose') return { ...base, clothesColor:'#c98a9a', hairAcc:'bow', accColor:'#c77d83' };
  if(theme==='lavender') return { ...base, clothesColor:'#8977ad', hairAcc:'clip', accColor:'#8977ad' };
  if(theme==='forest') return { ...base, clothesColor:'#718a70', hairAcc:'flower', accColor:'#f4efe8' };
- return base; // midnight
+ return { ...base, clothesColor:'#3d4f6e' }; // midnight (lacivert kazak)
 }
 
 function renderThemeGrids(){
@@ -865,8 +865,7 @@ function renderAvEditor(keepScroll){
  box.innerHTML=html;box.scrollTop=keepScroll?st:0;
 }
 function openAvatarEditor(first){
- // İlk kez açılıyorsa ve tema seçildiyse o temanın default avatarını yükle
- if(first && data.profile.theme) {
+ if(first) {
    avDraft = getDefaultAvatarForTheme(data.profile.theme);
  } else {
    avDraft=normalizeAvatar(data.avatar);
@@ -884,7 +883,16 @@ $('avTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
 $('avOptions').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;avDraft[b.dataset.k]=b.dataset.v;renderAvEditor(true)});
 $('avRandom').addEventListener('click',()=>{avDraft=normalizeAvatar(randomAvatar());renderAvEditor(true)});
 $('avSave').addEventListener('click',()=>{data.avatar=normalizeAvatar(avDraft);persist();renderAvatars();closeModal('avatarModal');toast('Avatar kaydedildi.')});
-$('avClose').addEventListener('click',()=>closeModal('avatarModal'));
+
+// Çarpıya basınca varsayılanı uygula ve kaydet
+$('avClose').addEventListener('click',()=>{
+  data.avatar = getDefaultAvatarForTheme(data.profile.theme);
+  persist();
+  renderAvatars();
+  closeModal('avatarModal');
+  toast('Varsayılan avatar uygulandı.');
+});
+
 ['heroAvatar','quickAvatar','editAvatar'].forEach(id=>$(id).addEventListener('click',()=>openAvatarEditor(false)));
 
 /* ---------- GEZİNME ---------- */
