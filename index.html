@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f1e7">
+<meta name="theme-color" content="#121a28">
 <meta name="description" content="Kişisel LGS deneme, puan ve gelişim takip paneli.">
 <title>LGS Takip Merkezi</title>
 <style>
@@ -764,11 +764,11 @@ function loadData(){
  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  if(saved&&typeof saved==='object'){
   const p=saved.profile||{};
-  return {profile:{name:'',school:'',theme:'caramel',...p,onboarded:!!(p.onboarded||p.name)},avatar:normalizeAvatar(saved.avatar),exams:Array.isArray(saved.exams)?saved.exams:[]}
+  return {profile:{name:'',school:'',theme:'midnight',...p,onboarded:!!(p.onboarded||p.name)},avatar:normalizeAvatar(saved.avatar),exams:Array.isArray(saved.exams)?saved.exams:[]}
  }
  let old=[];try{old=JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]')}catch(e){}
  const migrated=(Array.isArray(old)?old:[]).map(x=>({id:x.id||Date.now()+Math.random(),name:x.name||'Eski deneme',date:x.date||'',scores:x.data||{},totalNet:Number(x.total)||0,estimatedScore:null,actualScore:x.referenceScore??null,rank:null}));
- return {profile:{name:'',school:'',theme:'caramel',onboarded:false},avatar:{...DEFAULT_AVATAR},exams:migrated};
+ return {profile:{name:'',school:'',theme:'midnight',onboarded:false},avatar:{...DEFAULT_AVATAR},exams:migrated};
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
 let toastTimer;
@@ -777,13 +777,22 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 function openModal(id){$(id).classList.add('show');document.body.classList.add('lock')}
 function closeModal(id){$(id).classList.remove('show');if(!document.querySelector('.modal-backdrop.show'))document.body.classList.remove('lock')}
 
-/* ---------- TEMA ---------- */
+/* ---------- TEMA VE VARSAYILAN AVATAR ---------- */
+function getDefaultAvatarForTheme(theme) {
+ const base = { ...DEFAULT_AVATAR, skin:'#fbe0cf', faceShape:'oval', blush:'on', eyeShape:'big', eyeColor:'#49352c', lashes:'on', brow:'soft', mouth:'smirk', hairStyle:'bun', hairType:'straight', hairColor:'#6b4026', glasses:'cat', earrings:'hoop', clothesType:'sweater' };
+ if(theme==='caramel') return { ...base, clothesColor:'#e2c6a0', hairAcc:'band', accColor:'#f4efe8' };
+ if(theme==='rose') return { ...base, clothesColor:'#c98a9a', hairAcc:'bow', accColor:'#c77d83' };
+ if(theme==='lavender') return { ...base, clothesColor:'#8977ad', hairAcc:'clip', accColor:'#8977ad' };
+ if(theme==='forest') return { ...base, clothesColor:'#718a70', hairAcc:'flower', accColor:'#f4efe8' };
+ return base; // midnight
+}
+
 function renderThemeGrids(){
  const html=THEMES.map(t=>`<button type="button" class="theme-opt${data.profile.theme===t[0]?' sel':''}" data-t="${t[0]}"><span class="dots"><i style="background:${t[2]}"></i><i style="background:${t[3]}"></i></span>${t[1]}</button>`).join('');
  $('themeGrid').innerHTML=html;$('onThemeGrid').innerHTML=html;
 }
 function setTheme(theme){
- if(!THEMES.some(t=>t[0]===theme))theme='caramel';
+ if(!THEMES.some(t=>t[0]===theme))theme='midnight';
  document.documentElement.dataset.theme=theme;data.profile.theme=theme;persist();renderThemeGrids();
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
  if($('view-stats').classList.contains('active'))renderStats();
@@ -843,7 +852,13 @@ function renderAvEditor(keepScroll){
  box.innerHTML=html;box.scrollTop=keepScroll?st:0;
 }
 function openAvatarEditor(first){
- avDraft=normalizeAvatar(data.avatar);avTab=0;
+ // İlk kez açılıyorsa ve tema seçildiyse o temanın default avatarını yükle
+ if(first && data.profile.theme) {
+   avDraft = getDefaultAvatarForTheme(data.profile.theme);
+ } else {
+   avDraft=normalizeAvatar(data.avatar);
+ }
+ avTab=0;
  $('avTitle').textContent=first?'Avatarını oluştur':'Karakter oluşturucu';
  renderAvEditor();openModal('avatarModal');
 }
@@ -996,7 +1011,7 @@ $('exportData').addEventListener('click',()=>{const blob=new Blob([JSON.stringif
 $('importFile').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
  try{const parsed=JSON.parse(await f.text());if(!parsed||!Array.isArray(parsed.exams)||!parsed.profile)throw new Error();
-  data={profile:{name:'',school:'',theme:'caramel',...parsed.profile,onboarded:true},avatar:normalizeAvatar(parsed.avatar),exams:parsed.exams};
+  data={profile:{name:'',school:'',theme:'midnight',...parsed.profile,onboarded:true},avatar:normalizeAvatar(parsed.avatar),exams:parsed.exams};
   persist();setTheme(data.profile.theme);renderAll();toast('Yedek içe aktarıldı.')}
  catch(err){toast('Yedek dosyası okunamadı.')}
  e.target.value='';
@@ -1004,8 +1019,8 @@ $('importFile').addEventListener('change',async e=>{
 $('resetData').addEventListener('click',()=>{
  if(!confirm('Profil, avatar ve tüm deneme kayıtları silinsin mi?'))return;
  try{localStorage.removeItem(KEY)}catch(e){}
- data={profile:{name:'',school:'',theme:'caramel',onboarded:false},avatar:{...DEFAULT_AVATAR},exams:[]};
- persist();setTheme('caramel');fillCalculator({});renderAll();$('onName').value='';$('onSchool').value='';showMatch('onSchoolMatch','');openOnboarding();go('home');
+ data={profile:{name:'',school:'',theme:'midnight',onboarded:false},avatar:{...DEFAULT_AVATAR},exams:[]};
+ persist();setTheme('midnight');fillCalculator({});renderAll();$('onName').value='';$('onSchool').value='';showMatch('onSchoolMatch','');openOnboarding();go('home');
 });
 function openOnboarding(){$('onboarding').classList.add('show');document.body.classList.add('lock')}
 function closeOnboarding(){$('onboarding').classList.remove('show');document.body.classList.remove('lock')}
@@ -1021,7 +1036,7 @@ window.addEventListener('resize',()=>{if($('view-stats').classList.contains('act
 
 /* ---------- BAŞLAT ---------- */
 buildAvTabs();buildCalculator();
-setTheme(data.profile.theme||'caramel');
+setTheme(data.profile.theme||'midnight');
 renderAll();
 if(!data.profile.onboarded){$('onName').value=data.profile.name||'';$('onSchool').value=data.profile.school||'';openOnboarding()}
 })();
